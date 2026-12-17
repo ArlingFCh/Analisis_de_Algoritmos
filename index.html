@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Análisis de Algoritmos (S13337) — Simulador Interactivo | UNP 2026-2</title>
+  <meta name="description" content="Página interactiva del curso Análisis de Algoritmos (S13337, UNP 2026-2): Búsqueda Binaria, Mochila Fraccionaria, DFS y Backtracking con simuladores, tablas comparativas y gráficas." />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --hero: #0b1220;
+      --hero-card: #131c31;
+
+      --bs: #1d4ed8;
+      --bs-soft: #eff6ff;
+      --bs-accent: #0891b2;
+
+      --ks: #c2410c;
+      --ks-soft: #fff7ed;
+      --ks-teal: #0f766e;
+
+      --dfs: #059669;
+      --dfs-soft: #ecfdf5;
+      --dfs-cycle: #be123c;
+
+      --bt: #6d28d9;
+      --bt-soft: #f5f3ff;
+      --bt-gold: #b45309;
+
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    /* Navigation */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 18, 32, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+    }
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      box-shadow: 0 0 10px rgba(56,189,248,0.6);
+    }
+    .nav-links {
+      display: flex;
+      gap: 1.15rem;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: #38bdf8; }
+
+    /* Hero */
+    .hero {
+      background: radial-gradient(circle at 80% 20%, rgba(56,189,248,0.16), transparent 45%),
+                  radial-gradient(circle at 15% 85%, rgba(109,40,217,0.18), transparent 42%),
+                  var(--hero);
+      color: #f8fafc;
+      padding: 3.5rem 1.25rem 3rem;
+    }
+    .hero-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(56,189,248,0.14);
+      border: 1px solid rgba(56,189,248,0.35);
+      color: #7dd3fc;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .hero h1 {
+      margin: 1rem 0 0.65rem;
+      font-size: clamp(1.9rem, 3.6vw, 2.85rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+    .hero p.lead {
+      max-width: 720px;
+      color: #cbd5e1;
+      font-size: 1.05rem;
+      margin: 0 0 1.75rem;
+    }
+    .hero-meta {
+      color: #94a3b8;
+      font-size: 0.88rem;
+      margin-bottom: 2rem;
+    }
+    .hero-meta strong { color: #e2e8f0; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+    }
+    .kpi-card {
+      background: var(--hero-card);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.25rem;
+      cursor: pointer;
+      text-align: left;
+      color: inherit;
+      transition: transform 0.16s, border-color 0.16s;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+    }
+    .kpi-card[data-theme="bs"]::before { background: #38bdf8; }
+    .kpi-card[data-theme="ks"]::before { background: #fb923c; }
+    .kpi-card[data-theme="dfs"]::before { background: #34d399; }
+    .kpi-card[data-theme="bt"]::before { background: #a78bfa; }
+    .kpi-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.28); }
+    .kpi-tag {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+    .kpi-title { font-size: 1.05rem; font-weight: 700; margin: 0.25rem 0; color: #fff; }
+    .kpi-metric {
+      font-family: var(--mono);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #7dd3fc;
+    }
+    .kpi-card[data-theme="ks"] .kpi-metric { color: #fdba74; }
+    .kpi-card[data-theme="dfs"] .kpi-metric { color: #6ee7b7; }
+    .kpi-card[data-theme="bt"] .kpi-metric { color: #c4b5fd; }
+    .kpi-sub { font-size: 0.8rem; color: #94a3b8; margin-top: 0.25rem; }
+
+    /* Main Sections */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    section { margin-bottom: 3.5rem; scroll-margin-top: 72px; }
+    .section-head {
+      margin-bottom: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.55rem;
+      letter-spacing: -0.015em;
+    }
+    .section-head p {
+      margin: 0.25rem 0 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.15rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1.05rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { background: var(--surface-alt); color: var(--ink); }
+    .tab-btn.active[data-tab="bs"] { background: var(--bs); color: #fff; border-color: var(--bs); }
+    .tab-btn.active[data-tab="ks"] { background: var(--ks); color: #fff; border-color: var(--ks); }
+    .tab-btn.active[data-tab="dfs"] { background: var(--dfs); color: #fff; border-color: var(--dfs); }
+    .tab-btn.active[data-tab="bt"] { background: var(--bt); color: #fff; border-color: var(--bt); }
+    .tab-btn.active.neutral { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .sim-panel { display: none; }
+    .sim-panel.active { display: block; }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.9rem 1rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 1.25rem;
+    }
+    .btn {
+      padding: 0.48rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: #f1f5f9; border-color: #cbd5e1; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .btn-primary:hover:not(:disabled) { background: #1e293b; }
+    .btn-bs { background: var(--bs); color: #fff; border-color: var(--bs); }
+    .btn-ks { background: var(--ks); color: #fff; border-color: var(--ks); }
+    .btn-dfs { background: var(--dfs); color: #fff; border-color: var(--dfs); }
+    .btn-bt { background: var(--bt); color: #fff; border-color: var(--bt); }
+
+    input[type="number"], select {
+      padding: 0.45rem 0.65rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-family: var(--mono);
+      width: 92px;
+      background: #fff;
+    }
+    input[type="range"] { accent-color: var(--ks); cursor: pointer; }
+
+    /* Binary Search Array */
+    .array-strip {
+      display: grid;
+      grid-template-columns: repeat(15, minmax(40px, 1fr));
+      gap: 0.35rem;
+      overflow-x: auto;
+      padding: 0.5rem 0 1rem;
+    }
+    .arr-cell {
+      border: 2px solid var(--border);
+      border-radius: 9px;
+      padding: 0.5rem 0.25rem;
+      text-align: center;
+      transition: all 0.22s;
+      background: #fff;
+    }
+    .arr-cell .idx { font-size: 0.68rem; color: var(--muted); font-family: var(--mono); }
+    .arr-cell .val { font-size: 0.95rem; font-weight: 700; font-family: var(--mono); }
+    .arr-cell .tag { font-size: 0.62rem; font-weight: 700; min-height: 0.95rem; text-transform: uppercase; }
+    .arr-cell.discarded { opacity: 0.32; background: #e2e8f0; border-color: #cbd5e1; }
+    .arr-cell.active-range { background: var(--bs-soft); border-color: #60a5fa; }
+    .arr-cell.mid { background: #fef3c7; border-color: #d97706; transform: translateY(-4px); }
+    .arr-cell.found { background: #d1fae5; border-color: #059669; transform: translateY(-5px) scale(1.04); }
+
+    .status-banner {
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      border-left: 4px solid var(--bs);
+      background: var(--bs-soft);
+      color: #1e3a8a;
+    }
+    .status-banner.ks { border-color: var(--ks); background: var(--ks-soft); color: #7c2d12; }
+    .status-banner.dfs { border-color: var(--dfs); background: var(--dfs-soft); color: #065f46; }
+    .status-banner.cycle { border-color: var(--dfs-cycle); background: #fff1f2; color: #881337; }
+    .status-banner.bt { border-color: var(--bt); background: var(--bt-soft); color: #4c1d95; }
+
+    /* Knapsack Bar */
+    .ks-bar-wrap {
+      margin: 1rem 0 1.25rem;
+    }
+    .ks-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+    .ks-bar {
+      height: 44px;
+      background: #e2e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid #cbd5e1;
+    }
+    .ks-seg {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      transition: width 0.25s ease;
+    }
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.15rem;
+    }
+    .mini-stat {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+    }
+    .mini-stat .label { font-size: 0.74rem; text-transform: uppercase; color: var(--muted); font-weight: 700; letter-spacing: 0.04em; }
+    .mini-stat .num { font-family: var(--mono); font-size: 1.3rem; font-weight: 700; margin-top: 0.1rem; }
+
+    /* Two-column layouts */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    .two-col-even {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+    @media (max-width: 900px) {
+      .two-col, .two-col-even { grid-template-columns: 1fr; }
+    }
+
+    /* DFS SVG & Stack */
+    .svg-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.75rem;
+    }
+    .svg-box svg { width: 100%; height: auto; display: block; }
+    .stack-box {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+      flex-wrap: wrap;
+      min-height: 44px;
+      padding: 0.5rem 0.75rem;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 9px;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      margin-bottom: 0.9rem;
+    }
+    .stack-item {
+      padding: 0.25rem 0.65rem;
+      background: #334155;
+      border: 1px solid #64748b;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    .stack-item.top { background: #059669; border-color: #34d399; }
+
+    /* Chessboard */
+    .chess-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .chessboard {
+      display: grid;
+      grid-template-columns: repeat(4, 62px);
+      grid-template-rows: repeat(4, 62px);
+      border: 3px solid #1e1b4b;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .sq {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+      position: relative;
+      transition: background 0.18s;
+    }
+    .sq.light { background: #f5f3ff; }
+    .sq.dark { background: #c4b5fd; }
+    .sq.conflict { background: #fecdd3 !important; }
+    .sq.try { background: #fde68a !important; }
+    .sq.placed { background: #a7f3d0 !important; }
+    .sq small {
+      position: absolute;
+      bottom: 2px;
+      right: 4px;
+      font-size: 0.56rem;
+      font-family: var(--mono);
+      color: rgba(15,23,42,0.55);
+    }
+
+    .bool-arrays {
+      display: grid;
+      gap: 0.65rem;
+      margin-bottom: 0.9rem;
+    }
+    .bool-row {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+    }
+    .bool-name { width: 92px; font-weight: 700; color: var(--bt); }
+    .bit {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #64748b;
+    }
+    .bit.on { background: #6d28d9; color: #fff; border-color: #5b21b6; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      background: #fff;
+    }
+    th, td {
+      padding: 0.62rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    thead th {
+      background: #0f172a;
+      color: #f8fafc;
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    thead.th-bs th { background: var(--bs); }
+    thead.th-ks th { background: var(--ks); }
+    thead.th-dfs th { background: var(--dfs); }
+    thead.th-bt th { background: var(--bt); }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    tbody tr:hover { background: #f1f5f9; }
+    tbody tr:last-child td { border-bottom: none; }
+    td.mono, th.mono { font-family: var(--mono); }
+    tr.highlight-row { background: #fef9c3 !important; font-weight: 600; }
+
+    .pill {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pill-ok { background: #d1fae5; color: #065f46; }
+    .pill-warn { background: #fef3c7; color: #92400e; }
+    .pill-err { background: #ffe4e6; color: #9f1239; }
+    .pill-info { background: #dbeafe; color: #1e40af; }
+
+    /* Charts */
+    .chart-box {
+      position: relative;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+    .chart-box svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      margin-top: 0.7rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; }
+    .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+    #chartTooltip {
+      position: fixed;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.95);
+      color: #fff;
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-family: var(--mono);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+      z-index: 200;
+      opacity: 0;
+      transition: opacity 0.12s;
+      max-width: 240px;
+      line-height: 1.45;
+    }
+
+    /* Resources */
+    .resource-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 0.75rem;
+    }
+    .resource-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-alt);
+      text-decoration: none;
+      color: var(--ink);
+      transition: border-color 0.15s, background 0.15s;
+      gap: 0.75rem;
+    }
+    .resource-item:hover { border-color: var(--bs); background: #eff6ff; }
+    .resource-item code { font-family: var(--mono); font-size: 0.84rem; font-weight: 700; color: var(--bs); }
+    .resource-item span { font-size: 0.8rem; color: var(--muted); }
+
+    footer {
+      background: var(--hero);
+      color: #cbd5e1;
+      padding: 2.25rem 1.25rem;
+      font-size: 0.85rem;
+    }
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .refs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    .ref-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 9px;
+      padding: 0.7rem 0.9rem;
+      color: #cbd5e1;
+      font-size: 0.8rem;
+    }
+    code.inline {
+      font-family: var(--mono);
+      background: #e2e8f0;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.84em;
+    }
+  </style>
+</head>
+<body>
+
+<div id="chartTooltip"></div>
+
+<nav>
+  <div class="nav-inner">
+    <a class="brand" href="#inicio">
+      <span class="brand-dot"></span>
+      <span>Análisis de Algoritmos · S13337</span>
+    </a>
+    <div class="nav-links">
+      <a href="#simuladores">Simuladores</a>
+      <a href="#tablas">Tablas de Datos</a>
+      <a href="#graficas">Gráficas</a>
+      <a href="#recursos">Recursos</a>
+      <a href="#referencias">Referencias</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="inicio">
+  <div class="hero-inner">
+    <span class="hero-badge">UNP · Ingeniería Informática · Semestre 2026-2</span>
+    <h1>Cuatro Algoritmos Fundamentales en Java 25</h1>
+    <p class="lead">
+      Laboratorio interactivo paso a paso, tablas comparativas de rendimiento real y gráficas de crecimiento asintótico para <strong>Búsqueda Binaria</strong>, <strong>Mochila Fraccionaria</strong>, <strong>DFS</strong> y <strong>Backtracking</strong>.
+    </p>
+    <p class="hero-meta">
+      Presenta: <strong>Arlington Humberto Flores Chero</strong> · Curso: <strong>Análisis de Algoritmos (S13337)</strong> · Implementación: <strong>Java 25 LTS</strong>
+    </p>
+
+    <div class="kpi-grid">
+      <button class="kpi-card" data-theme="bs" onclick="jumpToSim('bs')">
+        <div class="kpi-tag">01 · Divide y vencerás</div>
+        <div class="kpi-title">Búsqueda Binaria</div>
+        <div class="kpi-metric">O(log n)</div>
+        <div class="kpi-sub">id 52 en 3 pasos · 10⁶ filas en 20 comp.</div>
+      </button>
+      <button class="kpi-card" data-theme="ks" onclick="jumpToSim('ks')">
+        <div class="kpi-tag">02 · Algoritmo voraz</div>
+        <div class="kpi-title">Mochila Fraccionaria</div>
+        <div class="kpi-metric">O(n log n)</div>
+        <div class="kpi-sub">50 Mbps → valor 240 vs 220 (0/1)</div>
+      </button>
+      <button class="kpi-card" data-theme="dfs" onclick="jumpToSim('dfs')">
+        <div class="kpi-tag">03 · Recorrido de grafos</div>
+        <div class="kpi-title">Búsqueda en Profundidad</div>
+        <div class="kpi-metric">O(V + E)</div>
+        <div class="kpi-sub">Grafo A–G · ciclo C→D · tiempos 1..14</div>
+      </button>
+      <button class="kpi-card" data-theme="bt" onclick="jumpToSim('bt')">
+        <div class="kpi-tag">04 · Exploración con poda</div>
+        <div class="kpi-title">Backtracking</div>
+        <div class="kpi-metric">O(bᵈ) + poda</div>
+        <div class="kpi-sub">4 Reinas O(1): 17 vs 256 · Horarios: 5 vs 81</div>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ==================== SIMULADORES ==================== -->
+  <section id="simuladores">
+    <div class="section-head">
+      <div>
+        <h2>1. Simuladores Interactivos Paso a Paso</h2>
+        <p>Explora cómo evoluciona cada algoritmo con exactamente los mismos datos de las diapositivas y del código Java 25.</p>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="bs" onclick="switchSim('bs')">01 · Búsqueda Binaria</button>
+      <button class="tab-btn" data-tab="ks" onclick="switchSim('ks')">02 · Mochila Fraccionaria</button>
+      <button class="tab-btn" data-tab="dfs" onclick="switchSim('dfs')">03 · DFS (Grafo A–G)</button>
+      <button class="tab-btn" data-tab="bt" onclick="switchSim('bt')">04 · Backtracking</button>
+    </div>
+
+    <!-- SIM 1: BUSQUEDA BINARIA -->
+    <div class="card sim-panel active" id="panel-bs">
+      <div class="controls">
+        <label style="font-size:0.85rem;font-weight:600;">Clave a buscar:</label>
+        <input type="number" id="bsKey" value="52" min="0" max="100" />
+        <button class="btn btn-bs" onclick="initBS()">Aplicar</button>
+        <button class="btn" onclick="setBSKey(52)">id = 52 (3 pasos)</button>
+        <button class="btn" onclick="setBSKey(50)">id = 50 (peor caso)</button>
+        <button class="btn" onclick="setBSKey(3)">id = 3</button>
+        <button class="btn" onclick="setBSKey(92)">id = 92</button>
+        <span style="flex:1"></span>
+        <button class="btn" id="bsPrev" onclick="stepBS(-1)">◀ Anterior</button>
+        <button class="btn btn-primary" id="bsNext" onclick="stepBS(1)">Siguiente ▶</button>
+        <button class="btn" id="bsPlay" onclick="togglePlay('bs')">⏵ Reproducir</button>
+        <button class="btn" onclick="resetBS()">↺ Reiniciar</button>
+      </div>
+
+      <div class="status-banner" id="bsBanner">Presiona «Siguiente ▶» para iniciar la búsqueda binaria sobre el índice ordenado de 15 filas.</div>
+      <div class="array-strip" id="bsArray"></div>
+
+      <div class="metric-row">
+        <div class="mini-stat"><div class="label">Paso actual</div><div class="num" id="bsStepStat">0 / 3</div></div>
+        <div class="mini-stat"><div class="label">Comparaciones Binaria</div><div class="num" style="color:var(--bs)" id="bsCompBin">0</div></div>
+        <div class="mini-stat"><div class="label">Comparaciones Lineal</div><div class="num" style="color:var(--muted)" id="bsCompLin">10</div></div>
+        <div class="mini-stat"><div class="label">En SQL (1 000 000 filas)</div><div class="num" style="color:var(--bs-accent)">máx. 20</div></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead class="th-bs">
+            <tr><th>Paso</th><th class="mono">lo</th><th class="mono">hi</th><th class="mono">mid</th><th class="mono">A[mid]</th><th>Decisión</th></tr>
+          </thead>
+          <tbody id="bsTraceBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SIM 2: MOCHILA FRACCIONARIA -->
+    <div class="card sim-panel" id="panel-ks">
+      <div class="controls">
+        <label style="font-size:0.88rem;font-weight:700;">Capacidad de red (W):</label>
+        <input type="range" id="ksSlider" min="10" max="75" step="5" value="50" oninput="updateKS(this.value)" style="width:200px" />
+        <strong class="mono" id="ksCapVal" style="font-size:1rem;color:var(--ks);min-width:74px;">50 Mbps</strong>
+        <button class="btn" onclick="setKS(20)">20 Mbps</button>
+        <button class="btn" onclick="setKS(40)">40 Mbps</button>
+        <button class="btn btn-ks" onclick="setKS(50)">50 Mbps (Ejemplo)</button>
+        <button class="btn" onclick="setKS(70)">70 Mbps</button>
+      </div>
+
+      <div class="status-banner ks" id="ksBanner"></div>
+
+      <div class="metric-row">
+        <div class="mini-stat"><div class="label">Óptimo Fraccionario</div><div class="num" style="color:var(--ks)" id="ksValFrac">240</div></div>
+        <div class="mini-stat"><div class="label">Óptimo Mochila 0/1</div><div class="num" style="color:var(--ks-teal)" id="ksVal01">220</div></div>
+        <div class="mini-stat"><div class="label">Ventaja de fraccionar</div><div class="num" style="color:#059669" id="ksDiff">+20</div></div>
+        <div class="mini-stat"><div class="label">Mejor subconjunto 0/1</div><div class="num" style="font-size:1.05rem" id="ksSub01">B + C</div></div>
+      </div>
+
+      <div class="ks-bar-wrap">
+        <div class="ks-bar-label">
+          <span>Distribución del ancho de banda asignado (orden v/w descendente)</span>
+          <span class="mono" id="ksBarTotal">50 / 50 Mbps</span>
+        </div>
+        <div class="ks-bar" id="ksBar"></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead class="th-ks">
+            <tr><th>Orden</th><th>Flujo</th><th class="mono">Valor (v)</th><th class="mono">Peso (w)</th><th class="mono">Razón (v/w)</th><th>Asignación</th><th class="mono">Aporte</th></tr>
+          </thead>
+          <tbody id="ksTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SIM 3: DFS -->
+    <div class="card sim-panel" id="panel-dfs">
+      <div class="controls">
+        <button class="btn" id="dfsPrev" onclick="stepDFS(-1)">◀ Anterior</button>
+        <button class="btn btn-dfs" id="dfsNext" onclick="stepDFS(1)">Siguiente ▶</button>
+        <button class="btn" id="dfsPlay" onclick="togglePlay('dfs')">⏵ Reproducir</button>
+        <button class="btn" onclick="resetDFS()">↺ Reiniciar</button>
+        <button class="btn" onclick="jumpDFSEnd()">Ver resultado final</button>
+        <span style="flex:1"></span>
+        <span style="font-size:0.8rem;color:var(--muted);">
+          <span class="pill" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1">Blanco: no visitado</span>
+          <span class="pill pill-warn">Gris: en pila</span>
+          <span class="pill" style="background:#0f172a;color:#fff">Negro: cerrado</span>
+        </span>
+      </div>
+
+      <div class="status-banner dfs" id="dfsBanner">Grafo dirigido de dependencias A–G (V = 7, E = 8). Lista de adyacencia en orden alfabético.</div>
+
+      <div class="two-col">
+        <div class="svg-box">
+          <svg viewBox="0 0 540 310" id="dfsSvg" aria-label="Grafo dirigido A a G para DFS">
+            <defs>
+              <marker id="arr-default" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#64748b"/></marker>
+              <marker id="arr-tree" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#059669"/></marker>
+              <marker id="arr-back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#be123c"/></marker>
+              <marker id="arr-cross" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0284c7"/></marker>
+            </defs>
+            <g id="dfsEdgesLayer"></g>
+            <g id="dfsNodesLayer"></g>
+          </svg>
+          <div class="chart-legend" style="justify-content:center;font-size:0.76rem">
+            <span class="legend-item"><span class="swatch" style="background:#059669"></span>Arista de árbol</span>
+            <span class="legend-item"><span class="swatch" style="background:#be123c"></span>Retroceso C→D (Ciclo)</span>
+            <span class="legend-item"><span class="swatch" style="background:#0284c7"></span>Cruzada D→G (Sin ciclo)</span>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:0.35rem">Pila LIFO activa (tope a la derecha)</div>
+          <div class="stack-box" id="dfsStack">[ vacía ]</div>
+
+          <div class="table-wrap" style="max-height:270px;overflow-y:auto">
+            <table>
+              <thead class="th-dfs">
+                <tr><th>#</th><th>Evento</th><th class="mono">d/f</th><th>Nota</th></tr>
+              </thead>
+              <tbody id="dfsLogBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIM 4: BACKTRACKING -->
+    <div class="card sim-panel" id="panel-bt">
+      <div class="controls">
+        <button class="btn btn-bt" id="btSubQueensBtn" onclick="switchBTMode('queens')">Ejemplo 1: 4 Reinas O(1)</button>
+        <button class="btn" id="btSubSchedBtn" onclick="switchBTMode('sched')">Ejemplo 2: Horarios (4 cursos)</button>
+        <span style="flex:1"></span>
+        <button class="btn" id="btPrev" onclick="stepBT(-1)">◀ Anterior</button>
+        <button class="btn btn-bt" id="btNext" onclick="stepBT(1)">Siguiente ▶</button>
+        <button class="btn" id="btPlay" onclick="togglePlay('bt')">⏵ Reproducir</button>
+        <button class="btn" onclick="resetBT()">↺ Reiniciar</button>
+      </div>
+
+      <div class="status-banner bt" id="btBanner"></div>
+
+      <!-- 4 QUEENS VIEW -->
+      <div id="btQueensView" class="two-col">
+        <div class="chess-wrap">
+          <div class="chessboard" id="chessboard"></div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:center">
+            <button class="btn" onclick="jumpQueenSol(1)">Ir a Solución 1 (2, 4, 1, 3)</button>
+            <button class="btn" onclick="jumpQueenSol(2)">Ir a Solución 2 (3, 1, 4, 2)</button>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:0.5rem">Validación en O(1) — Arreglos Booleanos</div>
+          <div class="bool-arrays" id="queenBoolArrays"></div>
+
+          <div class="metric-row" style="grid-template-columns:1fr 1fr">
+            <div class="mini-stat"><div class="label">Estados válidos visitados</div><div class="num" style="color:var(--bt)" id="qValidCount">0</div></div>
+            <div class="mini-stat"><div class="label">Vs. Fuerza bruta 4⁴</div><div class="num" style="color:var(--muted)">17 / 256 <span style="font-size:0.8rem;color:#059669">(-93.4%)</span></div></div>
+          </div>
+
+          <div style="font-size:0.82rem;color:var(--muted);background:var(--surface-alt);border:1px solid var(--border);border-radius:9px;padding:0.75rem 0.9rem">
+            <strong>Fórmulas O(1) (base 0):</strong><br>
+            <code class="inline">col[c]</code> · <code class="inline">diag1[f − c + 3]</code> · <code class="inline">diag2[f + c]</code><br>
+            Mitad izquierda (f₁ ∈ {1,2}): <strong>8</strong> estados válidos (<strong>9</strong> con raíz). Árbol completo: <strong>16</strong> estados válidos (<strong>17</strong> con raíz) y <strong>2 soluciones</strong>.
+          </div>
+        </div>
+      </div>
+
+      <!-- SCHEDULING VIEW -->
+      <div id="btSchedView" class="two-col" style="display:none">
+        <div class="svg-box">
+          <svg viewBox="0 0 460 280" id="schedSvg" aria-label="Grafo de conflictos de 4 cursos">
+            <line x1="120" y1="80" x2="340" y2="80" stroke="#94a3b8" stroke-width="2.5"/>
+            <line x1="120" y1="80" x2="120" y2="210" stroke="#94a3b8" stroke-width="2.5"/>
+            <line x1="340" y1="80" x2="120" y2="210" stroke="#94a3b8" stroke-width="2.5"/>
+            <line x1="340" y1="80" x2="340" y2="210" stroke="#94a3b8" stroke-width="2.5"/>
+            <line x1="120" y1="210" x2="340" y2="210" stroke="#94a3b8" stroke-width="2.5"/>
+            <text x="230" y="68" text-anchor="middle" font-size="11" fill="#64748b" font-weight="600">Arista = choque de horario</text>
+            <text x="230" y="255" text-anchor="middle" font-size="11" fill="#059669" font-weight="700">C1 y C4 NO tienen arista → pueden compartir turno M</text>
+            <g id="schedNodesLayer"></g>
+          </svg>
+          <div class="chart-legend" style="justify-content:center;font-size:0.78rem">
+            <span class="legend-item"><span class="swatch" style="background:#2563eb"></span>M = Mañana</span>
+            <span class="legend-item"><span class="swatch" style="background:#d97706"></span>T = Tarde</span>
+            <span class="legend-item"><span class="swatch" style="background:#4f46e5"></span>N = Noche (C3, C4 ≠ N)</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="metric-row" style="grid-template-columns:1fr 1fr">
+            <div class="mini-stat"><div class="label">Asignaciones válidas</div><div class="num" style="color:var(--bt)" id="sAssignCount">0 / 5</div></div>
+            <div class="mini-stat"><div class="label">Sin poda (3⁴ / restric.)</div><div class="num" style="color:var(--muted)">81 / 36</div></div>
+          </div>
+          <div class="table-wrap" style="max-height:245px;overflow-y:auto">
+            <table>
+              <thead class="th-bt">
+                <tr><th>#</th><th>Curso</th><th>Intento</th><th>Resultado</th></tr>
+              </thead>
+              <tbody id="schedLogBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TABLAS COMPARATIVAS ==================== -->
+  <section id="tablas">
+    <div class="section-head">
+      <div>
+        <h2>2. Tablas de Comparación de Datos por Algoritmo</h2>
+        <p>Síntesis estructural y comparaciones cuantitativas verificadas con los programas Java 25 del repositorio.</p>
+      </div>
+    </div>
+
+    <!-- General Comparison -->
+    <div class="card" style="margin-bottom:1.25rem">
+      <h3 style="margin:0 0 0.85rem;font-size:1.1rem">Comparativa general de los 4 algoritmos</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Algoritmo</th>
+              <th>Paradigma</th>
+              <th class="mono">Peor caso</th>
+              <th class="mono">Mejor caso</th>
+              <th class="mono">Espacio</th>
+              <th>Estructura clave</th>
+              <th>Garantía</th>
+              <th>Ejemplo aplicado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong style="color:var(--bs)">Búsqueda Binaria</strong></td>
+              <td>Divide y vencerás</td>
+              <td class="mono">O(log n)</td>
+              <td class="mono">O(1)</td>
+              <td class="mono">O(1) iter.</td>
+              <td>Arreglo o índice ordenado</td>
+              <td>Exacto (halla o descarta)</td>
+              <td>Índice SQL · id = 52 en 15 filas</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--ks)">Mochila Fraccionaria</strong></td>
+              <td>Voraz (greedy)</td>
+              <td class="mono">O(n log n)</td>
+              <td class="mono">O(n log n)</td>
+              <td class="mono">O(1)–O(n)</td>
+              <td>Lista ordenada por v/w</td>
+              <td>Óptimo global demostrable</td>
+              <td>QoS · 50 Mbps entre 4 flujos</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--dfs)">DFS</strong></td>
+              <td>Recorrido de grafos</td>
+              <td class="mono">O(V + E)</td>
+              <td class="mono">O(V + E)</td>
+              <td class="mono">O(V)</td>
+              <td>Pila LIFO / recursión</td>
+              <td>Visita todo lo alcanzable</td>
+              <td>Dependencias A–G con ciclo</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--bt)">Backtracking</strong></td>
+              <td>Exhaustiva con poda</td>
+              <td class="mono">Exponencial (bᵈ)</td>
+              <td class="mono">O(d) con poda</td>
+              <td class="mono">O(d)</td>
+              <td>Árbol de decisión + reglas</td>
+              <td>Halla todas las válidas</td>
+              <td>4 Reinas O(1) y horarios</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4 Quantitative Tables -->
+    <div class="two-col-even">
+      <!-- Table 1: BS vs Linear -->
+      <div class="card">
+        <h3 style="margin:0 0 0.35rem;font-size:1.02rem;color:var(--bs)">A. Búsqueda Binaria vs. Búsqueda Lineal</h3>
+        <p style="margin:0 0 0.75rem;font-size:0.82rem;color:var(--muted)">Peor caso en comparaciones: ⌊log₂ n⌋ + 1 frente a n.</p>
+        <div class="table-wrap">
+          <table>
+            <thead class="th-bs">
+              <tr><th class="mono">n (filas)</th><th class="mono">Lineal (peor)</th><th class="mono">Binaria (peor)</th><th class="mono">Mejora</th></tr>
+            </thead>
+            <tbody>
+              <tr class="highlight-row"><td class="mono">15</td><td class="mono">15</td><td class="mono">4</td><td class="mono">3.8×</td></tr>
+              <tr><td class="mono">100</td><td class="mono">100</td><td class="mono">7</td><td class="mono">14.3×</td></tr>
+              <tr><td class="mono">1 000</td><td class="mono">1 000</td><td class="mono">10</td><td class="mono">100.0×</td></tr>
+              <tr><td class="mono">10 000</td><td class="mono">10 000</td><td class="mono">14</td><td class="mono">714.3×</td></tr>
+              <tr><td class="mono">100 000</td><td class="mono">100 000</td><td class="mono">17</td><td class="mono">5 882.4×</td></tr>
+              <tr class="highlight-row"><td class="mono">1 000 000</td><td class="mono">1 000 000</td><td class="mono">20</td><td class="mono">50 000.0×</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Table 2: Knapsack Frac vs 0/1 -->
+      <div class="card">
+        <h3 style="margin:0 0 0.35rem;font-size:1.02rem;color:var(--ks)">B. Mochila Fraccionaria vs. Mochila 0/1</h3>
+        <p style="margin:0 0 0.75rem;font-size:0.82rem;color:var(--muted)">Mismos 4 flujos (A: 60/10, B: 100/20, C: 120/30, D: 30/15).</p>
+        <div class="table-wrap">
+          <table>
+            <thead class="th-ks">
+              <tr><th class="mono">W (Mbps)</th><th class="mono">Fraccionaria</th><th class="mono">0/1 Óptima</th><th class="mono">Ventaja</th><th>Subconj. 0/1</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">10</td><td class="mono">60</td><td class="mono">60</td><td class="mono">+0</td><td>A</td></tr>
+              <tr><td class="mono">20</td><td class="mono">110</td><td class="mono">100</td><td class="mono">+10</td><td>B</td></tr>
+              <tr><td class="mono">30</td><td class="mono">160</td><td class="mono">160</td><td class="mono">+0</td><td>A + B</td></tr>
+              <tr><td class="mono">40</td><td class="mono">200</td><td class="mono">180</td><td class="mono">+20</td><td>A + C</td></tr>
+              <tr class="highlight-row"><td class="mono">50</td><td class="mono">240</td><td class="mono">220</td><td class="mono">+20</td><td>B + C</td></tr>
+              <tr><td class="mono">60</td><td class="mono">280</td><td class="mono">280</td><td class="mono">+0</td><td>A + B + C</td></tr>
+              <tr><td class="mono">70</td><td class="mono">300</td><td class="mono">280</td><td class="mono">+20</td><td>A + B + C</td></tr>
+              <tr><td class="mono">75</td><td class="mono">310</td><td class="mono">310</td><td class="mono">+0</td><td>Todos</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Table 3: DFS A-G -->
+      <div class="card">
+        <h3 style="margin:0 0 0.35rem;font-size:1.02rem;color:var(--dfs)">C. DFS en Grafo A–G (V = 7, E = 8)</h3>
+        <p style="margin:0 0 0.75rem;font-size:0.82rem;color:var(--muted)">Tiempos d/f anidados (1..14) · V + E = 15 operaciones lineales.</p>
+        <div class="table-wrap">
+          <table>
+            <thead class="th-dfs">
+              <tr><th>Vértice</th><th class="mono">d</th><th class="mono">f</th><th class="mono">f − d</th><th>Adyacentes</th><th>Rol / Arista especial</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono"><strong>A</strong></td><td class="mono">1</td><td class="mono">14</td><td class="mono">13</td><td class="mono">[B, D]</td><td>Raíz del recorrido</td></tr>
+              <tr><td class="mono"><strong>B</strong></td><td class="mono">2</td><td class="mono">5</td><td class="mono">3</td><td class="mono">[G]</td><td>Cierra antes de D</td></tr>
+              <tr><td class="mono"><strong>G</strong></td><td class="mono">3</td><td class="mono">4</td><td class="mono">1</td><td class="mono">[]</td><td>Hoja · fuerza retroceso</td></tr>
+              <tr class="highlight-row"><td class="mono"><strong>D</strong></td><td class="mono">6</td><td class="mono">13</td><td class="mono">7</td><td class="mono">[E, G]</td><td><span class="pill pill-info">D→G cruzada</span></td></tr>
+              <tr><td class="mono"><strong>E</strong></td><td class="mono">7</td><td class="mono">12</td><td class="mono">5</td><td class="mono">[F]</td><td>Parte del ciclo</td></tr>
+              <tr><td class="mono"><strong>F</strong></td><td class="mono">8</td><td class="mono">11</td><td class="mono">3</td><td class="mono">[C]</td><td>Parte del ciclo</td></tr>
+              <tr class="highlight-row"><td class="mono"><strong>C</strong></td><td class="mono">9</td><td class="mono">10</td><td class="mono">1</td><td class="mono">[D]</td><td><span class="pill pill-err">C→D retroceso (ciclo)</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Table 4: Backtracking N-Queens -->
+      <div class="card">
+        <h3 style="margin:0 0 0.35rem;font-size:1.02rem;color:var(--bt)">D. Backtracking O(1) vs. Fuerza Bruta (N-Reinas)</h3>
+        <p style="margin:0 0 0.75rem;font-size:0.82rem;color:var(--muted)">Comparación exacta contra Nᴺ (una reina por fila sin poda).</p>
+        <div class="table-wrap">
+          <table>
+            <thead class="th-bt">
+              <tr><th class="mono">N</th><th class="mono">Nᴺ (sin poda)</th><th class="mono">Nodos (c/ raíz)</th><th class="mono">Intentos</th><th class="mono">Sols.</th><th class="mono">Reducción</th></tr>
+            </thead>
+            <tbody>
+              <tr class="highlight-row"><td class="mono">4</td><td class="mono">256</td><td class="mono">17</td><td class="mono">60</td><td class="mono">2</td><td class="mono">93.36%</td></tr>
+              <tr><td class="mono">5</td><td class="mono">3 125</td><td class="mono">54</td><td class="mono">220</td><td class="mono">10</td><td class="mono">98.27%</td></tr>
+              <tr><td class="mono">6</td><td class="mono">46 656</td><td class="mono">153</td><td class="mono">894</td><td class="mono">4</td><td class="mono">99.67%</td></tr>
+              <tr><td class="mono">7</td><td class="mono">823 543</td><td class="mono">552</td><td class="mono">3 584</td><td class="mono">40</td><td class="mono">99.93%</td></tr>
+              <tr class="highlight-row"><td class="mono">8</td><td class="mono">16 777 216</td><td class="mono">2 057</td><td class="mono">15 720</td><td class="mono">92</td><td class="mono">99.99%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin:0.65rem 0 0;font-size:0.78rem;color:var(--muted)">
+          * En <strong>N = 8</strong>, sin restringir una reina por fila existen 4 426 165 368 colocaciones posibles C(64, 8). En <strong>Horarios</strong>: 5 asignaciones válidas vs. 81 (3⁴) / 36 con restricción de laboratorio.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== GRAFICAS ==================== -->
+  <section id="graficas">
+    <div class="section-head">
+      <div>
+        <h2>3. Gráficas Comparativas Interactivas</h2>
+        <p>Pasa el cursor sobre cualquier punto o barra para ver el valor exacto. Generadas en SVG nativo (funcionan 100% sin conexión).</p>
+      </div>
+    </div>
+
+    <div class="two-col-even">
+      <!-- Chart 1: Asymptotic Growth -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem">
+          <h3 style="margin:0;font-size:1.05rem">Crecimiento Asintótico de Complejidad</h3>
+          <div style="display:flex;gap:0.35rem">
+            <button class="btn btn-primary" id="scaleLogBtn" onclick="setAsymScale('log')">Escala Log</button>
+            <button class="btn" id="scaleLinBtn" onclick="setAsymScale('lin')">Escala Lineal</button>
+          </div>
+        </div>
+        <div class="chart-box">
+          <svg viewBox="0 0 540 310" id="asymChart"></svg>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="swatch" style="background:var(--bs)"></span>O(log n) · Binaria</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--dfs)"></span>O(n) · DFS (E≈n)</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--ks)"></span>O(n log n) · Mochila</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--bt)"></span>O(2ⁿ) · Backtracking (sin poda)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart 2: Empirical Comparison -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem">
+          <h3 style="margin:0;font-size:1.05rem" id="empChartTitle">Mochila Fraccionaria vs. 0/1</h3>
+          <div style="display:flex;gap:0.35rem;flex-wrap:wrap">
+            <button class="btn btn-ks" id="empKsBtn" onclick="setEmpChart('ks')">Mochila</button>
+            <button class="btn" id="empBsBtn" onclick="setEmpChart('bs')">Binaria</button>
+            <button class="btn" id="empBtBtn" onclick="setEmpChart('bt')">Poda N-Reinas</button>
+          </div>
+        </div>
+        <div class="chart-box">
+          <svg viewBox="0 0 540 310" id="empChart"></svg>
+          <div class="chart-legend" id="empChartLegend"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== RECURSOS ==================== -->
+  <section id="recursos">
+    <div class="section-head">
+      <div>
+        <h2>4. Recursos del Repositorio</h2>
+        <p>Acceso directo a las implementaciones en Java 25, al pseudocódigo y a las diapositivas finales del proyecto.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 1rem;font-size:1.08rem">Archivos del Repositorio GitHub</h3>
+      <div class="resource-list">
+        <a class="resource-item" href="codigo/BusquedaBinaria.java"><code>codigo/BusquedaBinaria.java</code><span>Java 25 · O(log n)</span></a>
+        <a class="resource-item" href="codigo/MochilaFraccionaria.java"><code>codigo/MochilaFraccionaria.java</code><span>Java 25 · O(n log n)</span></a>
+        <a class="resource-item" href="codigo/DFS.java"><code>codigo/DFS.java</code><span>Java 25 · O(V + E)</span></a>
+        <a class="resource-item" href="codigo/Backtracking.java"><code>codigo/Backtracking.java</code><span>Java 25 · Poda O(1)</span></a>
+        <a class="resource-item" href="PSEUDOCODIGO.md"><code>PSEUDOCODIGO.md</code><span>Pseudocódigo formal</span></a>
+        <a class="resource-item" href="presentacion/"><code>presentacion/</code><span>Diapositivas finales</span></a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer id="referencias">
+  <div class="footer-inner">
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem">
+      <strong style="color:#fff">Análisis de Algoritmos (S13337) · Universidad Nacional de Piura · Semestre 2026-2</strong>
+      <span>Arlington Humberto Flores Chero</span>
+    </div>
+    <div class="refs">
+      <div class="ref-card">Cormen, T. H., Leiserson, C. E., Rivest, R. L. y Stein, C. (2022). <em>Introduction to Algorithms</em> (4.ª ed.). MIT Press.</div>
+      <div class="ref-card">Brassard, G. y Bratley, P. (1997). <em>Fundamentos de Algoritmia</em>. Prentice Hall.</div>
+      <div class="ref-card">Skiena, S. S. (2008). <em>The Algorithm Design Manual</em>. Springer.</div>
+      <div class="ref-card">Aho, A. V., Hopcroft, J. E. y Ullman, J. D. (1988). <em>Estructura de Datos y Algoritmos</em>. Addison-Wesley.</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ==================== UTILITIES & NAVIGATION ====================
+const timers = { bs: null, dfs: null, bt: null };
+
+function stopAllTimers() {
+  Object.keys(timers).forEach(k => {
+    if (timers[k]) { clearInterval(timers[k]); timers[k] = null; }
+  });
+  const map = { bs: 'bsPlay', dfs: 'dfsPlay', bt: 'btPlay' };
+  Object.values(map).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = '⏵ Reproducir';
+  });
+}
+
+function switchSim(tab) {
+  stopAllTimers();
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.sim-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+}
+
+function jumpToSim(tab) {
+  switchSim(tab);
+  document.getElementById('simuladores').scrollIntoView({ behavior: 'smooth' });
+}
+
+function togglePlay(which) {
+  const btn = document.getElementById(which + 'Play');
+  if (timers[which]) {
+    clearInterval(timers[which]); timers[which] = null;
+    btn.textContent = '⏵ Reproducir';
+    return;
+  }
+  btn.textContent = '⏸ Pausar';
+  timers[which] = setInterval(() => {
+    let advanced = false;
+    if (which === 'bs') advanced = stepBS(1);
+    if (which === 'dfs') advanced = stepDFS(1);
+    if (which === 'bt') advanced = stepBT(1);
+    if (!advanced) togglePlay(which);
+  }, which === 'bt' ? 620 : 950);
+}
+
+// ==================== SIM 1: BINARY SEARCH ====================
+const BS_ARR = [3, 8, 12, 17, 23, 29, 34, 41, 47, 52, 58, 63, 71, 80, 92];
+let bsSteps = [];
+let bsIdx = -1;
+let bsCurrentKey = 52;
+
+function computeBSSteps(key) {
+  let lo = 0, hi = BS_ARR.length - 1;
+  const steps = [];
+  while (lo <= hi) {
+    const mid = lo + Math.floor((hi - lo) / 2);
+    const val = BS_ARR[mid];
+    let decision = '', nextLo = lo, nextHi = hi, found = false;
+    if (val === key) {
+      decision = `¡Encontrado en el índice ${mid}!`;
+      found = true;
+    } else if (val < key) {
+      decision = `${val} < ${key} → descartar izquierda, lo = ${mid + 1}`;
+      nextLo = mid + 1;
+    } else {
+      decision = `${val} > ${key} → descartar derecha, hi = ${mid - 1}`;
+      nextHi = mid - 1;
+    }
+    steps.push({ lo, hi, mid, val, decision, found, nextLo, nextHi });
+    if (found) break;
+    lo = nextLo; hi = nextHi;
+  }
+  return steps;
+}
+
+function setBSKey(k) {
+  document.getElementById('bsKey').value = k;
+  initBS();
+}
+
+function initBS() {
+  stopAllTimers();
+  const raw = parseInt(document.getElementById('bsKey').value, 10);
+  bsCurrentKey = Number.isNaN(raw) ? 52 : raw;
+  bsSteps = computeBSSteps(bsCurrentKey);
+  bsIdx = -1;
+  renderBS();
+}
+
+function resetBS() {
+  stopAllTimers();
+  bsIdx = -1;
+  renderBS();
+}
+
+function stepBS(delta) {
+  const next = bsIdx + delta;
+  if (next < -1 || next >= bsSteps.length) return false;
+  bsIdx = next;
+  renderBS();
+  return bsIdx < bsSteps.length - 1;
+}
+
+function renderBS() {
+  const arrEl = document.getElementById('bsArray');
+  const tbody = document.getElementById('bsTraceBody');
+  const banner = document.getElementById('bsBanner');
+
+  let lo = 0, hi = BS_ARR.length - 1, mid = -1, found = false;
+  if (bsIdx >= 0) {
+    const s = bsSteps[bsIdx];
+    lo = s.lo; hi = s.hi; mid = s.mid; found = s.found;
+    banner.textContent = `Paso ${bsIdx + 1}: lo=${lo}, hi=${hi}, mid=${mid}, A[mid]=${s.val} → ${s.decision}`;
+  } else {
+    banner.textContent = `Listo para buscar id = ${bsCurrentKey} en 15 filas ordenadas. Pulsa «Siguiente ▶».`;
+  }
+
+  if (bsIdx === bsSteps.length - 1 && !found) {
+    banner.textContent += ` (Búsqueda terminada: clave ${bsCurrentKey} no existe en el índice).`;
+  }
+
+  arrEl.innerHTML = BS_ARR.map((v, i) => {
+    let cls = 'arr-cell';
+    let tag = '';
+    if (i < lo || i > hi) cls += ' discarded';
+    else cls += ' active-range';
+    if (i === mid) {
+      cls = found ? 'arr-cell found' : 'arr-cell mid';
+      tag = found ? 'HALLADO' : 'MID';
+    } else if (i === lo && i === hi) tag = 'lo/hi';
+    else if (i === lo) tag = 'lo';
+    else if (i === hi) tag = 'hi';
+    return `<div class="${cls}"><div class="idx">${i}</div><div class="val">${v}</div><div class="tag">${tag}</div></div>`;
+  }).join('');
+
+  tbody.innerHTML = bsSteps.slice(0, bsIdx + 1).map((s, i) =>
+    `<tr class="${i === bsIdx ? 'highlight-row' : ''}">
+      <td class="mono">${i + 1}</td><td class="mono">${s.lo}</td><td class="mono">${s.hi}</td>
+      <td class="mono">${s.mid}</td><td class="mono">${s.val}</td><td>${s.decision}</td>
+    </tr>`
+  ).join('') || `<tr><td colspan="6" style="text-align:center;color:#94a3b8">Aún no se han ejecutado comparaciones.</td></tr>`;
+
+  const linIdx = BS_ARR.indexOf(bsCurrentKey);
+  const linCount = linIdx >= 0 ? linIdx + 1 : BS_ARR.length;
+  document.getElementById('bsStepStat').textContent = `${bsIdx + 1} / ${bsSteps.length}`;
+  document.getElementById('bsCompBin').textContent = `${bsIdx + 1}`;
+  document.getElementById('bsCompLin').textContent = `${linCount}`;
+  document.getElementById('bsPrev').disabled = bsIdx < 0;
+  document.getElementById('bsNext').disabled = bsIdx >= bsSteps.length - 1;
+}
+
+// ==================== SIM 2: FRACTIONAL KNAPSACK ====================
+const KS_ITEMS = [
+  { id: 'A', name: 'Videollamadas', v: 60, w: 10, color: '#0f172a' },
+  { id: 'B', name: 'Streaming', v: 100, w: 20, color: '#0f766e' },
+  { id: 'C', name: 'Respaldo', v: 120, w: 30, color: '#d97706' },
+  { id: 'D', name: 'Descargas', v: 30, w: 15, color: '#64748b' }
+];
+
+function solveKS01(W) {
+  let best = 0, bestSet = [];
+  for (let mask = 0; mask < (1 << KS_ITEMS.length); mask++) {
+    let w = 0, v = 0, names = [];
+    for (let i = 0; i < KS_ITEMS.length; i++) {
+      if (mask & (1 << i)) { w += KS_ITEMS[i].w; v += KS_ITEMS[i].v; names.push(KS_ITEMS[i].id); }
+    }
+    if (w <= W && v > best) { best = v; bestSet = names; }
+  }
+  return { val: best, set: bestSet };
+}
+
+function setKS(val) {
+  document.getElementById('ksSlider').value = val;
+  updateKS(val);
+}
+
+function updateKS(rawW) {
+  const W = Number(rawW);
+  document.getElementById('ksCapVal').textContent = `${W} Mbps`;
+
+  const sorted = [...KS_ITEMS].sort((a, b) => (b.v / b.w) - (a.v / a.w));
+  let rem = W, totalVal = 0, used = 0;
+  const rows = [];
+  const segs = [];
+
+  sorted.forEach((it, idx) => {
+    const ratio = it.v / it.w;
+    let takeW = 0, gain = 0, desc = '0% (fuera)';
+    if (rem > 0) {
+      if (it.w <= rem) {
+        takeW = it.w; gain = it.v; rem -= it.w; desc = `100% (${takeW} Mbps)`;
+      } else {
+        takeW = rem; gain = (it.v * rem) / it.w; desc = `${rem}/${it.w} (${(rem/it.w*100).toFixed(1)}%)`; rem = 0;
+      }
+      totalVal += gain; used += takeW;
+      segs.push({ label: takeW === it.w ? `${it.id}: ${takeW}` : `${takeW}/${it.w} de ${it.id}`, w: takeW, color: it.color });
+    }
+    rows.push(`<tr>
+      <td class="mono">${idx + 1}</td>
+      <td><span class="swatch" style="background:${it.color};vertical-align:middle;margin-right:6px"></span><strong>${it.id}</strong> ${it.name}</td>
+      <td class="mono">${it.v}</td><td class="mono">${it.w}</td><td class="mono"><strong>${ratio.toFixed(1)}</strong></td>
+      <td>${takeW === it.w ? '<span class="pill pill-ok">' + desc + '</span>' : takeW > 0 ? '<span class="pill pill-warn">' + desc + '</span>' : '<span class="pill pill-err">' + desc + '</span>'}</td>
+      <td class="mono">+${Number.isInteger(gain) ? gain : gain.toFixed(1)}</td>
+    </tr>`);
+  });
+
+  const opt01 = solveKS01(W);
+  const diff = totalVal - opt01.val;
+
+  document.getElementById('ksValFrac').textContent = Number.isInteger(totalVal) ? totalVal : totalVal.toFixed(1);
+  document.getElementById('ksVal01').textContent = opt01.val;
+  document.getElementById('ksDiff').textContent = `+${Number.isInteger(diff) ? diff : diff.toFixed(1)}`;
+  document.getElementById('ksSub01').textContent = opt01.set.join(' + ') || '—';
+  document.getElementById('ksBarTotal').textContent = `${used} / ${W} Mbps`;
+  document.getElementById('ksBar').innerHTML = segs.map(s =>
+    `<div class="ks-seg" style="width:${(s.w / W) * 100}%;background:${s.color}">${s.label}</div>`
+  ).join('');
+  document.getElementById('ksTableBody').innerHTML = rows.join('');
+  document.getElementById('ksBanner').textContent = diff > 0
+    ? `Con W = ${W} Mbps, fraccionar aporta ${Number.isInteger(totalVal) ? totalVal : totalVal.toFixed(1)} frente a ${opt01.val} de la mejor opción 0/1 (${opt01.set.join(' + ')}).`
+    : `Con W = ${W} Mbps, la mochila fraccionaria coincide con la solución óptima 0/1 (${opt01.set.join(' + ')} = ${opt01.val}).`;
+}
+
+// ==================== SIM 3: DFS A-G ====================
+const DFS_POS = {
+  A: [80, 155], B: [200, 75], G: [350, 75],
+  D: [200, 225], E: [320, 225], F: [435, 225], C: [320, 145]
+};
+const DFS_EDGES = [
+  ['A', 'B'], ['A', 'D'], ['B', 'G'], ['D', 'E'],
+  ['D', 'G'], ['E', 'F'], ['F', 'C'], ['C', 'D']
+];
+const DFS_GRAPH = { A:['B','D'], B:['G'], C:['D'], D:['E','G'], E:['F'], F:['C'], G:[] };
+
+function buildDFSSteps() {
+  const color = {}, d = {}, f = {}, stack = [];
+  const edgeState = {};
+  Object.keys(DFS_GRAPH).forEach(u => color[u] = 0);
+  const steps = [];
+  let t = 0;
+
+  const snap = (event, note, isCycle = false) => {
+    steps.push({
+      event, note, isCycle, t,
+      color: { ...color }, d: { ...d }, f: { ...f },
+      stack: [...stack], edgeState: { ...edgeState }
+    });
+  };
+
+  function visit(u) {
+    color[u] = 1; d[u] = ++t; stack.push(u);
+    snap(`Descubrir ${u}`, `d(${u}) = ${t} · Gris (apilado)`);
+    for (const v of DFS_GRAPH[u]) {
+      const key = `${u}->${v}`;
+      if (color[v] === 0) {
+        edgeState[key] = 'tree';
+        visit(v);
+      } else if (color[v] === 1) {
+        edgeState[key] = 'back';
+        snap(`Arista ${key}`, `¡${v} está GRIS! Ciclo: D → E → F → C → D`, true);
+      } else {
+        edgeState[key] = 'cross';
+        snap(`Arista ${key}`, `${v} ya es NEGRO (f=${f[v]}). Cruzada · sin ciclo`);
+      }
+    }
+    color[u] = 2; f[u] = ++t; stack.pop();
+    snap(`Cerrar ${u}`, `f(${u}) = ${t} · Negro (retroceso)`);
+  }
+  visit('A');
+  return steps;
+}
+
+const dfsSteps = buildDFSSteps();
+let dfsIdx = -1;
+
+function stepDFS(delta) {
+  const next = dfsIdx + delta;
+  if (next < -1 || next >= dfsSteps.length) return false;
+  dfsIdx = next;
+  renderDFS();
+  return dfsIdx < dfsSteps.length - 1;
+}
+function resetDFS() { stopAllTimers(); dfsIdx = -1; renderDFS(); }
+function jumpDFSEnd() { stopAllTimers(); dfsIdx = dfsSteps.length - 1; renderDFS(); }
+
+function renderDFS() {
+  const state = dfsIdx >= 0 ? dfsSteps[dfsIdx] : {
+    color: { A:0,B:0,C:0,D:0,E:0,F:0,G:0 }, d:{}, f:{}, stack:[], edgeState:{},
+    event:'Inicio', note:'Pulsa «Siguiente ▶» para iniciar DFS desde el nodo A.', isCycle:false
+  };
+
+  const banner = document.getElementById('dfsBanner');
+  banner.className = 'status-banner ' + (state.isCycle ? 'cycle' : 'dfs');
+  banner.textContent = `${dfsIdx >= 0 ? `Paso ${dfsIdx + 1}/${dfsSteps.length} · ` : ''}${state.event}: ${state.note}`;
+
+  // Edges
+  const R = 24;
+  document.getElementById('dfsEdgesLayer').innerHTML = DFS_EDGES.map(([u, v]) => {
+    const [x1, y1] = DFS_POS[u]; const [x2, y2] = DFS_POS[v];
+    const st = state.edgeState[`${u}->${v}`] || 'default';
+    const col = st === 'tree' ? '#059669' : st === 'back' ? '#be123c' : st === 'cross' ? '#0284c7' : '#94a3b8';
+    const sw = st === 'default' ? 2 : 3.2;
+    const dash = st === 'cross' ? 'stroke-dasharray="6,4"' : '';
+    const marker = `url(#arr-${st})`;
+
+    if (u === 'C' && v === 'D') {
+      // curved arc so it stays super legible
+      return `<path d="M ${x1 - 18} ${y1 + 14} Q 225 148 ${x2 + 10} ${y2 - 22}" fill="none" stroke="${col}" stroke-width="${sw}" ${dash} marker-end="${marker}" />`;
+    }
+    const dx = x2 - x1, dy = y2 - y1, dist = Math.hypot(dx, dy);
+    const sx = x1 + (dx / dist) * R, sy = y1 + (dy / dist) * R;
+    const ex = x2 - (dx / dist) * (R + 3), ey = y2 - (dy / dist) * (R + 3);
+    return `<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="${col}" stroke-width="${sw}" ${dash} marker-end="${marker}" />`;
+  }).join('');
+
+  // Nodes
+  document.getElementById('dfsNodesLayer').innerHTML = Object.entries(DFS_POS).map(([u, [x, y]]) => {
+    const c = state.color[u];
+    const fill = c === 0 ? '#ffffff' : c === 1 ? '#fde68a' : '#0f172a';
+    const stroke = c === 0 ? '#64748b' : c === 1 ? '#d97706' : '#059669';
+    const textCol = c === 2 ? '#ffffff' : '#0f172a';
+    const df = state.d[u] ? `${state.d[u]}/${state.f[u] || '·'}` : '–/–';
+    return `<g>
+      <circle cx="${x}" cy="${y}" r="${R}" fill="${fill}" stroke="${stroke}" stroke-width="3"/>
+      <text x="${x}" y="${y - 2}" text-anchor="middle" font-weight="800" font-size="14" fill="${textCol}">${u}</text>
+      <text x="${x}" y="${y + 12}" text-anchor="middle" font-family="monospace" font-size="9.5" fill="${c === 2 ? '#6ee7b7' : '#475569'}">${df}</text>
+    </g>`;
+  }).join('');
+
+  // Stack
+  const stackEl = document.getElementById('dfsStack');
+  stackEl.innerHTML = state.stack.length
+    ? state.stack.map((n, i) => `<span class="stack-item ${i === state.stack.length - 1 ? 'top' : ''}">${n}</span>`).join(' → ')
+    : '<span style="color:#94a3b8">[ vacía ]</span>';
+
+  // Log
+  document.getElementById('dfsLogBody').innerHTML = dfsSteps.slice(0, dfsIdx + 1).map((s, i) =>
+    `<tr class="${i === dfsIdx ? 'highlight-row' : ''}">
+      <td class="mono">${i + 1}</td><td><strong>${s.event}</strong></td><td class="mono">${s.t}</td><td>${s.note}</td>
+    </tr>`
+  ).join('') || `<tr><td colspan="4" style="text-align:center;color:#94a3b8">Sin eventos aún.</td></tr>`;
+
+  document.getElementById('dfsPrev').disabled = dfsIdx < 0;
+  document.getElementById('dfsNext').disabled = dfsIdx >= dfsSteps.length - 1;
+}
+
+// ==================== SIM 4: BACKTRACKING ====================
+let btMode = 'queens';
+
+// 4-Queens trace
+function buildQueenSteps() {
+  const n = 4, col = Array(n).fill(false), d1 = Array(2*n-1).fill(false), d2 = Array(2*n-1).fill(false);
+  const placed = Array(n).fill(-1);
+  const steps = [];
+  let validCount = 0;
+
+  const snap = (msg, kind, tryPos = null, solNum = 0) => {
+    steps.push({ msg, kind, tryPos, solNum, placed: [...placed], col: [...col], d1: [...d1], d2: [...d2], validCount });
+  };
+
+  function bt(r) {
+    if (r === n) {
+      const sNum = steps.filter(x => x.kind === 'sol').length + 1;
+      snap(`¡Solución #${sNum} encontrada! Columnas: (${placed.map(c => c + 1).join(', ')})`, 'sol', null, sNum);
+      return;
+    }
+    for (let c = 0; c < n; c++) {
+      const i1 = r - c + 3, i2 = r + c;
+      if (col[c] || d1[i1] || d2[i2]) {
+        const why = col[c] ? `col[${c}]` : d1[i1] ? `diag1[${i1}]` : `diag2[${i2}]`;
+        snap(`Podar (${r+1}, ${c+1}): ataque detectado en O(1) por ${why}`, 'conflict', [r, c]);
+      } else {
+        col[c] = d1[i1] = d2[i2] = true;
+        placed[r] = c;
+        validCount++;
+        snap(`Colocar reina en (${r+1}, ${c+1}) — válido (#${validCount})`, 'place', [r, c]);
+        bt(r + 1);
+        col[c] = d1[i1] = d2[i2] = false;
+        placed[r] = -1;
+      }
+    }
+  }
+  bt(0);
+  return steps;
+}
+const queenSteps = buildQueenSteps();
+let qIdx = 0;
+
+// Scheduling trace
+const SCHED_POS = { C1:[120,80,'Algoritmos'], C2:[340,80,'Bases Datos'], C3:[120,210,'Redes (≠N)'], C4:[340,210,'Sist. Oper. (≠N)'] };
+function buildSchedSteps() {
+  const cursos = ['C1','C2','C3','C4'], turnos = ['M','T','N'];
+  const conf = [[0,1,1,0],[1,0,1,1],[1,1,0,1],[0,1,1,0]];
+  const asig = [null,null,null,null];
+  const steps = [];
+  let assigns = 0;
+
+  const snap = (curso, intento, res, note) => {
+    steps.push({ curso, intento, res, note, asig: [...asig], assigns });
+  };
+  function solve(i) {
+    if (i === 4) return true;
+    for (const tr of turnos) {
+      if ((i === 2 || i === 3) && tr === 'N') {
+        snap(cursos[i], tr, 'Podado', 'Laboratorio cerrado (≠ N)');
+        continue;
+      }
+      const conflictIdx = conf[i].findIndex((val, j) => val && j < i && asig[j] === tr);
+      if (conflictIdx >= 0) {
+        snap(cursos[i], tr, 'Podado', `Choque con ${cursos[conflictIdx]}`);
+      } else {
+        asig[i] = tr; assigns++;
+        snap(cursos[i], tr, 'Asignado', `Asignación válida #${assigns}`);
+        if (solve(i + 1)) return true;
+        snap(cursos[i], tr, 'Retrocede', `Sin salida posterior, deshacer ${cursos[i]}=${tr}`);
+        asig[i] = null;
+      }
+    }
+    return false;
+  }
+  solve(0);
+  return steps;
+}
+const schedSteps = buildSchedSteps();
+let sIdx = 0;
+
+function switchBTMode(mode) {
+  stopAllTimers();
+  btMode = mode;
+  document.getElementById('btSubQueensBtn').className = mode === 'queens' ? 'btn btn-bt' : 'btn';
+  document.getElementById('btSubSchedBtn').className = mode === 'sched' ? 'btn btn-bt' : 'btn';
+  document.getElementById('btQueensView').style.display = mode === 'queens' ? 'grid' : 'none';
+  document.getElementById('btSchedView').style.display = mode === 'sched' ? 'grid' : 'none';
+  renderBT();
+}
+
+function stepBT(delta) {
+  if (btMode === 'queens') {
+    const next = qIdx + delta;
+    if (next < 0 || next >= queenSteps.length) return false;
+    qIdx = next; renderBT(); return qIdx < queenSteps.length - 1;
+  } else {
+    const next = sIdx + delta;
+    if (next < 0 || next >= schedSteps.length) return false;
+    sIdx = next; renderBT(); return sIdx < schedSteps.length - 1;
+  }
+}
+
+function resetBT() {
+  stopAllTimers();
+  if (btMode === 'queens') qIdx = 0; else sIdx = 0;
+  renderBT();
+}
+
+function jumpQueenSol(num) {
+  stopAllTimers();
+  const idx = queenSteps.findIndex(s => s.kind === 'sol' && s.solNum === num);
+  if (idx >= 0) { qIdx = idx; renderBT(); }
+}
+
+function renderBT() {
+  const banner = document.getElementById('btBanner');
+  if (btMode === 'queens') {
+    const st = queenSteps[qIdx];
+    banner.textContent = `4 Reinas · Paso ${qIdx + 1}/${queenSteps.length}: ${st.msg}`;
+    const board = document.getElementById('chessboard');
+    let html = '';
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        let cls = (r + c) % 2 === 0 ? 'sq light' : 'sq dark';
+        const isPlaced = st.placed[r] === c;
+        const isTry = st.tryPos && st.tryPos[0] === r && st.tryPos[1] === c;
+        if (isTry && st.kind === 'conflict') cls += ' conflict';
+        else if (isPlaced && st.kind === 'sol') cls += ' placed';
+        else if (isTry && st.kind === 'place') cls += ' try';
+        const sym = isPlaced ? '♛' : (isTry && st.kind === 'conflict' ? '✕' : '');
+        html += `<div class="${cls}">${sym}<small>${r+1},${c+1}</small></div>`;
+      }
+    }
+    board.innerHTML = html;
+
+    const mkRow = (name, arr) => `<div class="bool-row"><span class="bool-name">${name}</span>${arr.map((v, i) => `<span class="bit ${v ? 'on' : ''}">${v ? 1 : 0}</span>`).join('')}</div>`;
+    document.getElementById('queenBoolArrays').innerHTML =
+      mkRow('col[0..3]', st.col) + mkRow('diag1[0..6]', st.d1) + mkRow('diag2[0..6]', st.d2);
+    document.getElementById('qValidCount').textContent = `${st.validCount} / 16`;
+    document.getElementById('btPrev').disabled = qIdx <= 0;
+    document.getElementById('btNext').disabled = qIdx >= queenSteps.length - 1;
+  } else {
+    const st = schedSteps[sIdx];
+    banner.textContent = `Horarios · Paso ${sIdx + 1}/${schedSteps.length}: ${st.curso} → ${st.intento} (${st.res}) · ${st.note}`;
+    const turnColor = { M:'#2563eb', T:'#d97706', N:'#4f46e5' };
+    document.getElementById('schedNodesLayer').innerHTML = Object.entries(SCHED_POS).map(([c, [x, y, label]], idx) => {
+      const assigned = st.asig[idx];
+      const fill = assigned ? turnColor[assigned] : '#ffffff';
+      const txt = assigned ? '#ffffff' : '#0f172a';
+      return `<g>
+        <circle cx="${x}" cy="${y}" r="30" fill="${fill}" stroke="#1e293b" stroke-width="2.5"/>
+        <text x="${x}" y="${y - 2}" text-anchor="middle" font-weight="800" font-size="14" fill="${txt}">${c}</text>
+        <text x="${x}" y="${y + 13}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${txt}">${assigned ? 'Turno ' + assigned : '—'}</text>
+        <text x="${x}" y="${y - 38}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#475569">${label}</text>
+      </g>`;
+    }).join('');
+    document.getElementById('sAssignCount').textContent = `${st.assigns} / 5`;
+    document.getElementById('schedLogBody').innerHTML = schedSteps.slice(0, sIdx + 1).map((x, i) =>
+      `<tr class="${i === sIdx ? 'highlight-row' : ''}">
+        <td class="mono">${i + 1}</td><td class="mono">${x.curso}</td><td class="mono">${x.intento}</td>
+        <td><span class="pill ${x.res === 'Asignado' ? 'pill-ok' : x.res === 'Podado' ? 'pill-err' : 'pill-warn'}">${x.res}</span> ${x.note}</td>
+      </tr>`
+    ).join('');
+    document.getElementById('btPrev').disabled = sIdx <= 0;
+    document.getElementById('btNext').disabled = sIdx >= schedSteps.length - 1;
+  }
+}
+
+// ==================== CHARTS (PURE SVG + TOOLTIPS) ====================
+const tooltip = document.getElementById('chartTooltip');
+function showTip(evt, html) {
+  tooltip.innerHTML = html;
+  tooltip.style.opacity = '1';
+  const x = Math.min(evt.clientX + 14, window.innerWidth - 250);
+  const y = Math.max(evt.clientY - 40, 12);
+  tooltip.style.left = x + 'px';
+  tooltip.style.top = y + 'px';
+}
+function hideTip() { tooltip.style.opacity = '0'; }
+
+let asymScale = 'log';
+function setAsymScale(mode) {
+  asymScale = mode;
+  document.getElementById('scaleLogBtn').className = mode === 'log' ? 'btn btn-primary' : 'btn';
+  document.getElementById('scaleLinBtn').className = mode === 'lin' ? 'btn btn-primary' : 'btn';
+  renderAsymChart();
+}
+
+function renderAsymChart() {
+  const svg = document.getElementById('asymChart');
+  const W = 540, H = 310, ml = 58, mr = 20, mt = 20, mb = 44;
+  const pw = W - ml - mr, ph = H - mt - mb;
+  const ns = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
+
+  const series = [
+    { name:'O(log n) Binaria', color:'#1d4ed8', fn: n => Math.max(1, Math.log2(n)) },
+    { name:'O(n) DFS (E ≈ n)', color:'#059669', fn: n => n },
+    { name:'O(n log n) Mochila', color:'#c2410c', fn: n => n * Math.log2(n) },
+    { name:'O(2ⁿ) Backtracking', color:'#6d28d9', fn: n => Math.pow(2, n) }
+  ];
+
+  const maxY = asymScale === 'log' ? Math.log10(Math.pow(2, 20)) : 500;
+  const yPos = val => {
+    const t = asymScale === 'log' ? Math.log10(Math.max(1, val)) / maxY : Math.min(val, maxY) / maxY;
+    return mt + ph - t * ph;
+  };
+  const xPos = i => ml + (i / (ns.length - 1)) * pw;
+
+  let out = '';
+  // Grid
+  const ticks = asymScale === 'log' ? [1, 10, 100, 1000, 10000, 100000, 1000000] : [0, 100, 200, 300, 400, 500];
+  ticks.forEach(tk => {
+    const y = yPos(tk);
+    const lbl = tk >= 1000000 ? '10⁶' : tk >= 1000 ? (tk/1000)+'k' : tk;
+    out += `<line x1="${ml}" y1="${y}" x2="${W-mr}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
+    out += `<text x="${ml-8}" y="${y+4}" text-anchor="end" font-size="10.5" fill="#64748b" font-family="monospace">${lbl}</text>`;
+  });
+  // X labels
+  ns.forEach((n, i) => {
+    const x = xPos(i);
+    out += `<text x="${x}" y="${H-mb+18}" text-anchor="middle" font-size="10.5" fill="#64748b" font-family="monospace">${n}</text>`;
+  });
+  out += `<text x="${ml + pw/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="#334155" font-weight="600">Tamaño de entrada (n)${asymScale === 'lin' ? ' · Tope visual 500 ops' : ''}</text>`;
+  out += `<line x1="${ml}" y1="${mt}" x2="${ml}" y2="${H-mb}" stroke="#94a3b8" stroke-width="1.2"/>`;
+  out += `<line x1="${ml}" y1="${H-mb}" x2="${W-mr}" y2="${H-mb}" stroke="#94a3b8" stroke-width="1.2"/>`;
+
+  // Lines & hover dots
+  series.forEach(s => {
+    const pts = ns.map((n, i) => [xPos(i), yPos(s.fn(n)), n, s.fn(n)]);
+    const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+    out += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    pts.forEach(([x, y, n, raw]) => {
+      const formatted = raw >= 1000 ? Math.round(raw).toLocaleString('es-PE') : raw.toFixed(1);
+      const tip = `<strong>${s.name}</strong><br>n = ${n}<br>ops ≈ ${formatted}`;
+      out += `<circle cx="${x}" cy="${y}" r="4.2" fill="#fff" stroke="${s.color}" stroke-width="2" style="cursor:pointer"
+        onmousemove="showTip(event, '${tip.replace(/'/g, "\\'")}')" onmouseleave="hideTip()" />`;
+    });
+  });
+
+  svg.innerHTML = out;
+}
+
+let empMode = 'ks';
+function setEmpChart(mode) {
+  empMode = mode;
+  document.getElementById('empKsBtn').className = mode === 'ks' ? 'btn btn-ks' : 'btn';
+  document.getElementById('empBsBtn').className = mode === 'bs' ? 'btn btn-bs' : 'btn';
+  document.getElementById('empBtBtn').className = mode === 'bt' ? 'btn btn-bt' : 'btn';
+  renderEmpChart();
+}
+
+function renderEmpChart() {
+  const svg = document.getElementById('empChart');
+  const title = document.getElementById('empChartTitle');
+  const legend = document.getElementById('empChartLegend');
+  const W = 540, H = 310, ml = 58, mr = 18, mt = 24, mb = 44;
+  const pw = W - ml - mr, ph = H - mt - mb;
+
+  let labels = [], barsA = [], barsB = [], colA = '', colB = '', nameA = '', nameB = '', isLog = false, xLabel = '';
+
+  if (empMode === 'ks') {
+    title.textContent = 'Mochila Fraccionaria vs. 0/1';
+    labels = ['10','20','30','40','50','60','70','75'];
+    barsA = [60,110,160,200,240,280,300,310];
+    barsB = [60,100,160,180,220,280,280,310];
+    colA = '#c2410c'; colB = '#0f766e'; nameA = 'Fraccionaria (voraz)'; nameB = 'Mochila 0/1 (óptima)';
+    xLabel = 'Capacidad W (Mbps)';
+  } else if (empMode === 'bs') {
+    title.textContent = 'Comparaciones: Binaria vs. Lineal (Log)';
+    labels = ['15','100','1k','10k','100k','1M'];
+    barsA = [4,7,10,14,17,20];
+    barsB = [15,100,1000,10000,100000,1000000];
+    colA = '#1d4ed8'; colB = '#94a3b8'; nameA = 'Binaria (peor caso)'; nameB = 'Lineal (peor caso)';
+    isLog = true; xLabel = 'Tamaño del índice (n filas)';
+  } else {
+    title.textContent = 'Poda N-Reinas: Backtracking vs. Nᴺ (Log)';
+    labels = ['N=4','N=5','N=6','N=7','N=8'];
+    barsA = [17,54,153,552,2057];
+    barsB = [256,3125,46656,823543,16777216];
+    colA = '#6d28d9'; colB = '#cbd5e1'; nameA = 'Nodos c/ poda O(1)'; nameB = 'Fuerza bruta Nᴺ';
+    isLog = true; xLabel = 'Tamaño del tablero (N × N)';
+  }
+
+  const maxRaw = Math.max(...barsA, ...barsB);
+  const maxY = isLog ? Math.ceil(Math.log10(maxRaw)) : Math.ceil(maxRaw / 50) * 50;
+  const valToY = v => {
+    const t = isLog ? Math.log10(Math.max(1, v)) / maxY : v / maxY;
+    return mt + ph - t * ph;
+  };
+
+  let out = '';
+  const tickCount = isLog ? maxY : 5;
+  for (let i = 0; i <= tickCount; i++) {
+    const rawTk = isLog ? Math.pow(10, i) : (maxY / tickCount) * i;
+    const y = mt + ph - (i / tickCount) * ph;
+    const lbl = rawTk >= 1e6 ? (rawTk/1e6)+'M' : rawTk >= 1e3 ? (rawTk/1e3)+'k' : Math.round(rawTk);
+    out += `<line x1="${ml}" y1="${y}" x2="${W-mr}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
+    out += `<text x="${ml-8}" y="${y+4}" text-anchor="end" font-size="10.5" fill="#64748b" font-family="monospace">${lbl}</text>`;
+  }
+
+  const groupW = pw / labels.length;
+  const bw = Math.min(26, groupW * 0.34);
+
+  labels.forEach((lbl, i) => {
+    const cx = ml + groupW * (i + 0.5);
+    const ya = valToY(barsA[i]), yb = valToY(barsB[i]);
+    const ha = (mt + ph) - ya, hb = (mt + ph) - yb;
+    const fmtA = barsA[i].toLocaleString('es-PE');
+    const fmtB = barsB[i].toLocaleString('es-PE');
+    const tipA = `<strong>${lbl}</strong><br>${nameA}: ${fmtA}`;
+    const tipB = `<strong>${lbl}</strong><br>${nameB}: ${fmtB}`;
+
+    out += `<rect x="${cx - bw - 2}" y="${ya}" width="${bw}" height="${Math.max(2, ha)}" rx="4" fill="${colA}" style="cursor:pointer"
+      onmousemove="showTip(event, '${tipA.replace(/'/g, "\\'")}')" onmouseleave="hideTip()"/>`;
+    out += `<rect x="${cx + 2}" y="${yb}" width="${bw}" height="${Math.max(2, hb)}" rx="4" fill="${colB}" style="cursor:pointer"
+      onmousemove="showTip(event, '${tipB.replace(/'/g, "\\'")}')" onmouseleave="hideTip()"/>`;
+
+    if (empMode === 'ks' || empMode === 'bs') {
+      out += `<text x="${cx - bw/2 - 2}" y="${ya - 4}" text-anchor="middle" font-size="8.8" font-weight="700" fill="${colA}" font-family="monospace">${barsA[i]}</text>`;
+    }
+    out += `<text x="${cx}" y="${H - mb + 17}" text-anchor="middle" font-size="10.5" fill="#475569" font-family="monospace">${lbl}</text>`;
+  });
+
+  out += `<line x1="${ml}" y1="${mt}" x2="${ml}" y2="${H-mb}" stroke="#94a3b8" stroke-width="1.2"/>`;
+  out += `<line x1="${ml}" y1="${H-mb}" x2="${W-mr}" y2="${H-mb}" stroke="#94a3b8" stroke-width="1.2"/>`;
+  out += `<text x="${ml + pw/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="#334155" font-weight="600">${xLabel}</text>`;
+
+  svg.innerHTML = out;
+  legend.innerHTML = `
+    <span class="legend-item"><span class="swatch" style="background:${colA}"></span>${nameA}</span>
+    <span class="legend-item"><span class="swatch" style="background:${colB}"></span>${nameB}</span>`;
+}
+
+// ==================== INITIALIZATION ====================
+initBS();
+updateKS(50);
+renderDFS();
+renderBT();
+renderAsymChart();
+renderEmpChart();
+</script>
+</body>
+</html>
