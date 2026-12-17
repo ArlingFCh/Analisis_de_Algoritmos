@@ -2,11 +2,11 @@
 
 Repositorio académico con implementaciones en **Java 25 LTS**, pseudocódigo formal, diapositivas y una **página web interactiva** con simuladores paso a paso, tablas comparativas y gráficas SVG.
 
-* **Universidad:** Universidad Nacional de Piura (UNP) — Ingeniería Informática
-* **Curso:** Análisis de Algoritmos (S13337)
-* **Semestre:** 2026-2
-* **Autor:** Arlington Humberto Flores Chero
-* **Página interactiva (GitHub Pages):** https://arlingfch.github.io/Analisis_de_Algoritmos/pagina_interactiva/
+- **Universidad:** Universidad Nacional de Piura (UNP) — Ingeniería Informática
+- **Curso:** Análisis de Algoritmos (S13337)
+- **Semestre:** 2026-2
+- **Autor:** Arlington Humberto Flores Chero
+- **Página interactiva (GitHub Pages):** https://arlingfch.github.io/Analisis_de_Algoritmos/pagina_interactiva/
 
 ## Algoritmos incluidos
 
@@ -21,7 +21,6 @@ Repositorio académico con implementaciones en **Java 25 LTS**, pseudocódigo fo
 
 ```text
 Analisis_de_Algoritmos/
-
 ├── PSEUDOCODIGO.md                 # Pseudocódigo formal y análisis de complejidad
 ├── README.md                       # Documentación del proyecto
 ├── .gitignore                      # Archivos temporales y compilados ignorados
@@ -33,14 +32,16 @@ Analisis_de_Algoritmos/
 │   ├── DFS.java
 │   └── Backtracking.java
 └── presentacion/
-    └── Análisis de Algoritmos.pptx # Diapositivas finales del proyecto
+    ├── Análisis de Algoritmos.pptx # Diapositivas finales del proyecto
+    └── Analisis_de_Algoritmos.pdf  # Versión PDF para vista previa en GitHub
 ```
-    
+
 ## Cómo ejecutar el código (Java 25 LTS)
 
 Los archivos fuente usan características de **Java 25 LTS** (`import module java.base;`, `IO.println` y `static void main()`).
 
 **Ejecución directa (sin compilar manualmente):**
+
 ```bash
 java codigo/BusquedaBinaria.java
 java codigo/MochilaFraccionaria.java
@@ -49,6 +50,7 @@ java codigo/Backtracking.java
 ```
 
 **O compilando primero con `javac`:**
+
 ```bash
 javac codigo/BusquedaBinaria.java
 java -cp codigo BusquedaBinaria
@@ -56,11 +58,11 @@ java -cp codigo BusquedaBinaria
 
 ## Vista local de la página interactiva
 
-Abre [`pagina_interactiva/index.html`](pagina_interactiva/index.html) directamente en cualquier navegador moderno. Funciona completamente sin conexión a internet ni librerías externas.
+Abre [`pagina_interactiva/index.html`](pagina_interactiva/index.html) directamente en cualquier navegador moderno. Los simuladores, tablas y gráficas funcionan sin conexión a internet ni librerías externas *(los enlaces a los archivos del repositorio requieren conexión)*.
 
 ## Referencias
 
-* Cormen, T. H., Leiserson, C. E., Rivest, R. L. y Stein, C. (2022). *Introduction to Algorithms* (4.ª ed.). MIT Press.
-* Brassard, G. y Bratley, P. (1997). *Fundamentos de Algoritmia*. Prentice Hall.
-* Skiena, S. S. (2008). *The Algorithm Design Manual*. Springer.
-* Aho, A. V., Hopcroft, J. E. y Ullman, J. D. (1988). *Estructura de Datos y Algoritmos*. Addison-Wesley.
+- Cormen, T. H., Leiserson, C. E., Rivest, R. L. y Stein, C. (2022). *Introduction to Algorithms* (4.ª ed.). MIT Press.
+- Brassard, G. y Bratley, P. (1997). *Fundamentos de Algoritmia*. Prentice Hall.
+- Skiena, S. S. (2008). *The Algorithm Design Manual*. Springer.
+- Aho, A. V., Hopcroft, J. E. y Ullman, J. D. (1988). *Estructura de Datos y Algoritmos*. Addison-Wesley.
