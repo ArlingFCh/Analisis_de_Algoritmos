@@ -7,6 +7,7 @@ Repositorio académico con implementaciones en **Java 25 LTS**, pseudocódigo fo
 - **Semestre:** 2026-2
 - **Autor:** Arlington Humberto Flores Chero
 - **Página interactiva (GitHub Pages):** https://arlingfch.github.io/Analisis_de_Algoritmos/pagina_interactiva/
+- - **Video de la exposición (YouTube):** [Ver exposición en YouTube](https://youtu.be/WTFr_oU4_PQ)
 
 ## Algoritmos incluidos
 
