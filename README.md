@@ -6,7 +6,7 @@ Repositorio académico con implementaciones en **Java 25 LTS**, pseudocódigo fo
 * **Curso:** Análisis de Algoritmos (S13337)
 * **Semestre:** 2026-2
 * **Autor:** Arlington Humberto Flores Chero
-* **Página interactiva (GitHub Pages):** https://arlingfch.github.io/Analisis_de_Algoritmos/
+* **Página interactiva (GitHub Pages):** https://arlingfch.github.io/Analisis_de_Algoritmos/pagina_interactiva/
 
 ## Algoritmos incluidos
 
@@ -21,19 +21,21 @@ Repositorio académico con implementaciones en **Java 25 LTS**, pseudocódigo fo
 
 ```text
 Analisis_de_Algoritmos/
-├── index.html                      # Simuladores interactivos, tablas y gráficas SVG (sin dependencias)
+
 ├── PSEUDOCODIGO.md                 # Pseudocódigo formal y análisis de complejidad
 ├── README.md                       # Documentación del proyecto
 ├── .gitignore                      # Archivos temporales y compilados ignorados
+├── pagina_interactiva/
+│   └── index.html                  # Simuladores interactivos, tablas y gráficas SVG
 ├── codigo/
 │   ├── BusquedaBinaria.java
 │   ├── MochilaFraccionaria.java
 │   ├── DFS.java
 │   └── Backtracking.java
 └── presentacion/
-    └── Analisis_de_Algoritmos.pptx # Diapositivas finales del proyecto
+    └── Análisis de Algoritmos.pptx # Diapositivas finales del proyecto
 ```
-
+    
 ## Cómo ejecutar el código (Java 25 LTS)
 
 Los archivos fuente usan características de **Java 25 LTS** (`import module java.base;`, `IO.println` y `static void main()`).
@@ -54,7 +56,7 @@ java -cp codigo BusquedaBinaria
 
 ## Vista local de la página interactiva
 
-Abre [`index.html`](index.html) directamente en cualquier navegador moderno. Funciona completamente sin conexión a internet ni librerías externas.
+Abre [`pagina_interactiva/index.html`](pagina_interactiva/index.html) directamente en cualquier navegador moderno. Funciona completamente sin conexión a internet ni librerías externas.
 
 ## Referencias
 
