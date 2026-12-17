@@ -1,0 +1,28 @@
+# Archivos compilados y empaquetados de Java
+*.class
+*.jar
+*.war
+*.ear
+*.log
+hs_err_pid*
+
+# IDEs y editores
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+bin/
+out/
+target/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Archivos temporales de Office / PowerPoint
+~$*.pptx
+~$*.docx
+~$*.xlsx
